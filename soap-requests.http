@@ -1,0 +1,278 @@
+###############################################################################
+# Hospital Appointment Service — raw SOAP 1.1 requests
+# Open in VS Code with the "REST Client" extension (humao.rest-client) and click
+# "Send Request" above each block. The same envelopes can be pasted into SoapUI.
+#
+# Order of elements inside <patient>/<request> matters (DataContract Order).
+# Run top to bottom: register -> look up IDs -> book -> double-book -> cancel.
+###############################################################################
+
+@soapUrl = http://localhost:5000/HospitalService.svc
+# @soapUrl = https://YOUR-SERVICE.onrender.com/HospitalService.svc
+@ns = http://seng315.group1/hospital
+@action = http://seng315.group1/hospital/IHospitalService
+
+# Values used by the booking requests below — update them with the IDs returned by earlier calls.
+@nationalId = 34567890123
+@patientId = 1
+@doctorId = 1
+@slotId = 2
+@appointmentId = 1
+
+
+### 0. WSDL (also: ?singleWsdl — import this URL into SoapUI)
+GET {{soapUrl}}?singleWsdl
+
+
+### 1. GetAllDoctors
+POST {{soapUrl}}
+Content-Type: text/xml; charset=utf-8
+SOAPAction: "{{action}}/GetAllDoctors"
+
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+  <soap:Body>
+    <GetAllDoctors xmlns="{{ns}}" />
+  </soap:Body>
+</soap:Envelope>
+
+
+### 2. RegisterPatient (valid) -> returns <Id>; put it into @patientId
+POST {{soapUrl}}
+Content-Type: text/xml; charset=utf-8
+SOAPAction: "{{action}}/RegisterPatient"
+
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+  <soap:Body>
+    <RegisterPatient xmlns="{{ns}}">
+      <patient>
+        <FullName>Deniz Şahin</FullName>
+        <NationalId>{{nationalId}}</NationalId>
+        <Phone>+90 532 111 22 33</Phone>
+        <Email>deniz.sahin@example.com</Email>
+      </patient>
+    </RegisterPatient>
+  </soap:Body>
+</soap:Envelope>
+
+
+### 2b. RegisterPatient again with the same National ID -> SOAP Fault DUPLICATE_NATIONAL_ID
+POST {{soapUrl}}
+Content-Type: text/xml; charset=utf-8
+SOAPAction: "{{action}}/RegisterPatient"
+
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+  <soap:Body>
+    <RegisterPatient xmlns="{{ns}}">
+      <patient>
+        <FullName>Deniz Şahin</FullName>
+        <NationalId>{{nationalId}}</NationalId>
+        <Phone>+90 532 111 22 33</Phone>
+        <Email>deniz.sahin@example.com</Email>
+      </patient>
+    </RegisterPatient>
+  </soap:Body>
+</soap:Envelope>
+
+
+### 2c. RegisterPatient with invalid data -> SOAP Fault VALIDATION_ERROR (all problems listed)
+POST {{soapUrl}}
+Content-Type: text/xml; charset=utf-8
+SOAPAction: "{{action}}/RegisterPatient"
+
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+  <soap:Body>
+    <RegisterPatient xmlns="{{ns}}">
+      <patient>
+        <FullName></FullName>
+        <NationalId>12AB45</NationalId>
+        <Phone>123</Phone>
+        <Email>not-an-email</Email>
+      </patient>
+    </RegisterPatient>
+  </soap:Body>
+</soap:Envelope>
+
+
+### 3. GetPatientByNationalId
+POST {{soapUrl}}
+Content-Type: text/xml; charset=utf-8
+SOAPAction: "{{action}}/GetPatientByNationalId"
+
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+  <soap:Body>
+    <GetPatientByNationalId xmlns="{{ns}}">
+      <nationalId>{{nationalId}}</nationalId>
+    </GetPatientByNationalId>
+  </soap:Body>
+</soap:Envelope>
+
+
+### 4. GetAvailableSlots -> pick a slot with <IsBooked>false</IsBooked>; put its <Id> into @slotId
+POST {{soapUrl}}
+Content-Type: text/xml; charset=utf-8
+SOAPAction: "{{action}}/GetAvailableSlots"
+
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+  <soap:Body>
+    <GetAvailableSlots xmlns="{{ns}}">
+      <doctorId>{{doctorId}}</doctorId>
+    </GetAvailableSlots>
+  </soap:Body>
+</soap:Envelope>
+
+
+### 4b. GetAvailableSlots for a doctor that does not exist -> SOAP Fault DOCTOR_NOT_FOUND
+POST {{soapUrl}}
+Content-Type: text/xml; charset=utf-8
+SOAPAction: "{{action}}/GetAvailableSlots"
+
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+  <soap:Body>
+    <GetAvailableSlots xmlns="{{ns}}">
+      <doctorId>999</doctorId>
+    </GetAvailableSlots>
+  </soap:Body>
+</soap:Envelope>
+
+
+### 5. BookAppointment -> Confirmed + Redis event on appointments:confirmed; put <Id> into @appointmentId
+POST {{soapUrl}}
+Content-Type: text/xml; charset=utf-8
+SOAPAction: "{{action}}/BookAppointment"
+
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+  <soap:Body>
+    <BookAppointment xmlns="{{ns}}">
+      <request>
+        <PatientId>{{patientId}}</PatientId>
+        <DoctorId>{{doctorId}}</DoctorId>
+        <AvailabilityId>{{slotId}}</AvailabilityId>
+        <Notes>Chest pain follow-up</Notes>
+      </request>
+    </BookAppointment>
+  </soap:Body>
+</soap:Envelope>
+
+
+### 5b. INVALID: book the SAME slot again (double booking) -> SOAP Fault SLOT_ALREADY_BOOKED
+POST {{soapUrl}}
+Content-Type: text/xml; charset=utf-8
+SOAPAction: "{{action}}/BookAppointment"
+
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+  <soap:Body>
+    <BookAppointment xmlns="{{ns}}">
+      <request>
+        <PatientId>{{patientId}}</PatientId>
+        <DoctorId>{{doctorId}}</DoctorId>
+        <AvailabilityId>{{slotId}}</AvailabilityId>
+      </request>
+    </BookAppointment>
+  </soap:Body>
+</soap:Envelope>
+
+
+### 5c. INVALID: slot that belongs to another doctor -> SOAP Fault SLOT_DOCTOR_MISMATCH
+POST {{soapUrl}}
+Content-Type: text/xml; charset=utf-8
+SOAPAction: "{{action}}/BookAppointment"
+
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+  <soap:Body>
+    <BookAppointment xmlns="{{ns}}">
+      <request>
+        <PatientId>{{patientId}}</PatientId>
+        <DoctorId>2</DoctorId>
+        <AvailabilityId>{{slotId}}</AvailabilityId>
+      </request>
+    </BookAppointment>
+  </soap:Body>
+</soap:Envelope>
+
+
+### 5d. INVALID: unknown patient -> SOAP Fault PATIENT_NOT_FOUND
+POST {{soapUrl}}
+Content-Type: text/xml; charset=utf-8
+SOAPAction: "{{action}}/BookAppointment"
+
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+  <soap:Body>
+    <BookAppointment xmlns="{{ns}}">
+      <request>
+        <PatientId>999999</PatientId>
+        <DoctorId>{{doctorId}}</DoctorId>
+        <AvailabilityId>{{slotId}}</AvailabilityId>
+      </request>
+    </BookAppointment>
+  </soap:Body>
+</soap:Envelope>
+
+
+### 6. GetPatientAppointments
+POST {{soapUrl}}
+Content-Type: text/xml; charset=utf-8
+SOAPAction: "{{action}}/GetPatientAppointments"
+
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+  <soap:Body>
+    <GetPatientAppointments xmlns="{{ns}}">
+      <nationalId>{{nationalId}}</nationalId>
+    </GetPatientAppointments>
+  </soap:Body>
+</soap:Envelope>
+
+
+### 7. CancelAppointment -> Cancelled, slot released, Redis event on appointments:cancelled
+POST {{soapUrl}}
+Content-Type: text/xml; charset=utf-8
+SOAPAction: "{{action}}/CancelAppointment"
+
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+  <soap:Body>
+    <CancelAppointment xmlns="{{ns}}">
+      <appointmentId>{{appointmentId}}</appointmentId>
+    </CancelAppointment>
+  </soap:Body>
+</soap:Envelope>
+
+
+### 7b. INVALID: cancel the same appointment again -> SOAP Fault APPOINTMENT_ALREADY_CANCELLED
+POST {{soapUrl}}
+Content-Type: text/xml; charset=utf-8
+SOAPAction: "{{action}}/CancelAppointment"
+
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+  <soap:Body>
+    <CancelAppointment xmlns="{{ns}}">
+      <appointmentId>{{appointmentId}}</appointmentId>
+    </CancelAppointment>
+  </soap:Body>
+</soap:Envelope>
+
+
+### 7c. INVALID: cancel an appointment that does not exist -> SOAP Fault APPOINTMENT_NOT_FOUND
+POST {{soapUrl}}
+Content-Type: text/xml; charset=utf-8
+SOAPAction: "{{action}}/CancelAppointment"
+
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+  <soap:Body>
+    <CancelAppointment xmlns="{{ns}}">
+      <appointmentId>999999</appointmentId>
+    </CancelAppointment>
+  </soap:Body>
+</soap:Envelope>
+
+
+### 8. GetRecentNotifications -> events delivered by Redis Pub/Sub and stored by the subscriber
+POST {{soapUrl}}
+Content-Type: text/xml; charset=utf-8
+SOAPAction: "{{action}}/GetRecentNotifications"
+
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+  <soap:Body>
+    <GetRecentNotifications xmlns="{{ns}}">
+      <count>10</count>
+    </GetRecentNotifications>
+  </soap:Body>
+</soap:Envelope>
