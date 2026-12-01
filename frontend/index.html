@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hospital Appointment Service · SENG 315 Group 1</title>
+  <meta name="description" content="SOAP-based hospital appointment management with Redis Pub/Sub notifications and EF Core / PostgreSQL persistence.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cpath d='M13 7h6v6h6v6h-6v6h-6v-6H7v-6h6z' fill='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css?v=20261128c">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="34" height="34"><rect width="32" height="32" rx="8" fill="currentColor"/><path d="M13 7h6v6h6v6h-6v6h-6v-6H7v-6h6z" fill="#fff"/></svg>
+      </span>
+      <div>
+        <h1>Hospital Appointment Service</h1>
+        <p class="subtitle">SENG 315 · Group 1 · SOAP (CoreWCF) · Redis Pub/Sub · EF Core + PostgreSQL</p>
+      </div>
+    </div>
+    <div class="status-bar" aria-live="polite">
+      <span class="pill" id="status-api" title="SOAP endpoint"><i></i>SOAP API</span>
+      <span class="pill" id="status-db" title="PostgreSQL via EF Core"><i></i>Database</span>
+      <span class="pill" id="status-redis" title="Redis Pub/Sub"><i></i>Redis</span>
+      <button class="icon-btn" id="settings-toggle" aria-expanded="false" aria-controls="settings-panel" title="Backend settings">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-1.7-1L15 3.5h-4L10.6 6a7 7 0 0 0-1.7 1l-2.4-1-2 3.4L6.6 11a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 1.7 1l.3 2.5h4l.4-2.5a7 7 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <section class="settings" id="settings-panel" hidden>
+    <form id="settings-form" class="settings-form">
+      <label for="backend-url">SOAP endpoint URL</label>
+      <input id="backend-url" type="url" required placeholder="https://your-api.onrender.com/HospitalService.svc">
+      <button type="submit" class="btn btn-primary">Save &amp; reconnect</button>
+      <button type="button" class="btn btn-ghost" id="settings-reset">Reset to default</button>
+      <a id="wsdl-link" class="link" target="_blank" rel="noopener">Open WSDL ↗</a>
+    </form>
+  </section>
+
+  <main class="layout">
+    <!-- 1. Patient registration -->
+    <section class="card" id="card-register" aria-labelledby="register-title">
+      <header class="card-head">
+        <span class="step">1</span>
+        <div>
+          <h2 id="register-title">Patient Registration</h2>
+          <p class="hint">SOAP <code>RegisterPatient</code> · validated on the server</p>
+        </div>
+      </header>
+      <form id="register-form" novalidate>
+        <div class="field">
+          <label for="reg-name">Full name</label>
+          <input id="reg-name" name="fullName" autocomplete="name" placeholder="e.g. Deniz Şahin">
+        </div>
+        <div class="field">
+          <label for="reg-nid">National ID <span class="muted">(11 digits)</span></label>
+          <input id="reg-nid" name="nationalId" inputmode="numeric" maxlength="11" placeholder="12345678901">
+        </div>
+        <div class="field">
+          <label for="reg-phone">Phone</label>
+          <div class="phone-group">
+            <select id="reg-country" aria-label="Country calling code"></select>
+            <input id="reg-phone" name="phone" inputmode="tel" autocomplete="tel-national" placeholder="501 234 56 78">
+          </div>
+          <small class="field-hint" id="phone-hint" aria-live="polite"></small>
+        </div>
+        <div class="field">
+          <label for="reg-email">Email</label>
+          <input id="reg-email" name="email" autocomplete="email" placeholder="name@example.com">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Register patient</button>
+        <div class="feedback" id="register-feedback" role="status"></div>
+      </form>
+    </section>
+
+    <!-- 2. Booking -->
+    <section class="card card-wide" id="card-book" aria-labelledby="book-title">
+      <header class="card-head">
+        <span class="step">2</span>
+        <div>
+          <h2 id="book-title">Doctor &amp; Slot Booking</h2>
+          <p class="hint">SOAP <code>GetAllDoctors</code> → <code>GetAvailableSlots</code> → <code>BookAppointment</code> → Redis <code>appointments:confirmed</code></p>
+        </div>
+      </header>
+
+      <div class="book-grid">
+        <div class="book-controls">
+          <div class="field">
+            <label for="book-patient-id">Patient</label>
+            <div class="input-group">
+              <input id="book-patient-id" type="number" min="1" placeholder="Patient #" aria-label="Patient number">
+              <input id="book-patient-nid" inputmode="numeric" maxlength="11" placeholder="National ID" aria-label="National ID (11 digits)">
+              <button type="button" class="btn btn-secondary" id="find-patient">Find</button>
+            </div>
+            <small class="field-hint">Registered already? Type your National ID and press <b>Find</b>. After a registration the patient is filled in automatically.</small>
+            <div class="patient-chip" id="patient-chip" hidden></div>
+          </div>
+
+          <div class="field">
+            <label for="doctor-select">Doctor</label>
+            <select id="doctor-select">
+              <option value="">Loading doctors…</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="book-notes">Notes <span class="muted">(optional)</span></label>
+            <textarea id="book-notes" rows="2" maxlength="600" placeholder="Reason for visit"></textarea>
+          </div>
+
+          <label class="toggle">
+            <input type="checkbox" id="allow-booked">
+            <span>Allow selecting booked slots <em>(error-handling demo)</em></span>
+          </label>
+
+          <div class="selected-slot" id="selected-slot">No slot selected</div>
+          <button type="button" class="btn btn-primary btn-block" id="book-btn" disabled>Book appointment</button>
+          <div class="feedback" id="book-feedback" role="status"></div>
+        </div>
+
+        <div class="slots-panel">
+          <div class="slots-head">
+            <span class="legend"><i class="lg-free"></i>Available</span>
+            <span class="legend"><i class="lg-booked"></i>Booked</span>
+            <span class="legend"><i class="lg-selected"></i>Selected</span>
+            <button type="button" class="btn btn-ghost btn-sm" id="refresh-slots" title="Reload slots">↻ Refresh</button>
+          </div>
+          <div id="slots" class="slots empty-state">Select a doctor to see upcoming time slots.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. My appointments -->
+    <section class="card card-wide" id="card-appointments" aria-labelledby="appts-title">
+      <header class="card-head">
+        <span class="step">3</span>
+        <div>
+          <h2 id="appts-title">My Appointments &amp; Cancellation</h2>
+          <p class="hint">SOAP <code>GetPatientAppointments</code> · <code>CancelAppointment</code> → Redis <code>appointments:cancelled</code></p>
+        </div>
+      </header>
+      <form id="appts-form" class="inline-form" novalidate>
+        <input id="appts-nid" inputmode="numeric" maxlength="11" placeholder="National ID" aria-label="National ID (11 digits)">
+        <button type="submit" class="btn btn-primary">Search</button>
+      </form>
+      <div class="feedback" id="appts-feedback" role="status"></div>
+      <div class="table-wrap">
+        <table class="table" id="appts-table" hidden>
+          <thead>
+            <tr><th>#</th><th>Date</th><th>Time</th><th>Doctor</th><th>Department</th><th>Status</th><th>Notes</th><th></th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. Live Redis feed -->
+    <section class="card" id="card-feed" aria-labelledby="feed-title">
+      <header class="card-head">
+        <span class="step">4</span>
+        <div>
+          <h2 id="feed-title">Live Redis Pub/Sub Feed</h2>
+          <p class="hint">Events received by the background subscriber and stored in <code>NotificationLogs</code></p>
+        </div>
+      </header>
+      <div class="feed-toolbar">
+        <span class="live" id="feed-live"><i></i>Live · every 4 s</span>
+        <button type="button" class="btn btn-ghost btn-sm" id="feed-pause">Pause</button>
+      </div>
+      <ol class="feed" id="feed" aria-live="polite">
+        <li class="empty-state">Waiting for events… book or cancel an appointment.</li>
+      </ol>
+    </section>
+
+    <!-- SOAP inspector -->
+    <section class="card card-full" aria-labelledby="inspector-title">
+      <details id="inspector">
+        <summary>
+          <span id="inspector-title" class="inspector-title">SOAP XML Inspector</span>
+          <span class="inspector-meta" id="inspector-meta">No SOAP call yet</span>
+        </summary>
+        <div class="inspector-options">
+          <label class="toggle"><input type="checkbox" id="inspect-polling"><span>Include background polling calls</span></label>
+        </div>
+        <div class="inspector-grid">
+          <div class="xml-pane">
+            <div class="xml-pane-head"><span>Request</span><button type="button" class="btn btn-ghost btn-sm" data-copy="request">Copy</button></div>
+            <pre><code id="xml-request">—</code></pre>
+          </div>
+          <div class="xml-pane">
+            <div class="xml-pane-head"><span>Response</span><button type="button" class="btn btn-ghost btn-sm" data-copy="response">Copy</button></div>
+            <pre><code id="xml-response">—</code></pre>
+          </div>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <footer class="footer">
+    SENG 315 Software Architectures · Homework II · Group 1 —
+    Sarper Sakmak (API &amp; UI) · Meriç Kılıç (Messaging) · Zeynep Tuna Tosun (Data)
+  </footer>
+
+  <div class="toasts" id="toasts" aria-live="assertive"></div>
+
+  <script src="countries.js?v=20261128c"></script>
+  <script src="app.js?v=20261128c"></script>
+</body>
+</html>
