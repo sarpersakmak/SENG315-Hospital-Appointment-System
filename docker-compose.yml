@@ -1,0 +1,62 @@
+# Local infrastructure for the Hospital Appointment Service.
+#
+#   docker compose up -d                  -> PostgreSQL 16 + Redis 7 (run the API with F5 / dotnet run)
+#   docker compose --profile full up -d   -> also builds and runs the API container on http://localhost:8080
+#
+# Host ports default to 5433 / 6380 so they never clash with a PostgreSQL or Redis that is
+# already running on the standard ports. Override with HOSPITAL_PG_PORT / HOSPITAL_REDIS_PORT.
+name: hospital-appointment
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: hospital-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: hospitaldb
+      POSTGRES_USER: hospital
+      POSTGRES_PASSWORD: hospital_dev_pw
+    ports:
+      - "${HOSPITAL_PG_PORT:-5433}:5432"
+    volumes:
+      - hospital-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hospital -d hospitaldb"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: hospital-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "no"]
+    ports:
+      - "${HOSPITAL_REDIS_PORT:-6380}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    profiles: ["full"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: hospital-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      PORT: "8080"
+      ASPNETCORE_ENVIRONMENT: Production
+      DATABASE_URL: postgresql://hospital:hospital_dev_pw@postgres:5432/hospitaldb
+      REDIS_URL: redis://redis:6379
+    ports:
+      - "8080:8080"
+
+volumes:
+  hospital-pgdata:

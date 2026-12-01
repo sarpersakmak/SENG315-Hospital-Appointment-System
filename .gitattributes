@@ -1,0 +1,7 @@
+# Normalise line endings so commits from Windows, macOS and Linux produce clean diffs.
+* text=auto
+*.sh  text eol=lf
+*.cs  text diff=csharp
+*.sln text eol=crlf
+*.pdf binary
+*.png binary

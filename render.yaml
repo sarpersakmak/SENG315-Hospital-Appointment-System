@@ -1,0 +1,18 @@
+# Render Blueprint for the SOAP backend (Docker). Render → New → Blueprint → select this repo.
+# Secrets are entered in the Render dashboard (sync: false), never committed.
+services:
+  - type: web
+    name: hospital-appointment-soap
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: DATABASE_URL     # Neon.tech: postgresql://user:password@ep-xxx.eu-central-1.aws.neon.tech/neondb?sslmode=require
+        sync: false
+      - key: REDIS_URL        # Upstash:   rediss://default:password@xxx.upstash.io:6379
+        sync: false

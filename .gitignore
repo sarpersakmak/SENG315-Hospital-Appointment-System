@@ -1,0 +1,120 @@
+# =========================================================
+#  .NET / C#
+# =========================================================
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa]rm/
+[Aa]rm64/
+bld/
+[Ll]og/
+[Ll]ogs/
+*.user
+*.userosscache
+*.suo
+*.sln.docstates
+*.rsuser
+*.userprefs
+*.pdb
+*.cache
+*.nupkg
+*.snupkg
+project.lock.json
+project.fragment.lock.json
+artifacts/
+publish/
+out/
+
+# Test results & coverage
+[Tt]est[Rr]esult*/
+TestResults/
+*.trx
+coverage*.json
+coverage*.xml
+coverage*.info
+*.coverage
+*.coveragexml
+
+# Visual Studio / Rider
+.vs/
+.idea/
+*.sln.iml
+_ReSharper*/
+*.DotSettings.user
+
+# =========================================================
+#  VS Code (keep shared workspace config, ignore personal state)
+# =========================================================
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.history/
+*.vsix
+
+# =========================================================
+#  Secrets & environment files (never commit credentials)
+# =========================================================
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+secrets.json
+*.pfx
+*.key
+
+# =========================================================
+#  Docker
+# =========================================================
+docker-compose.override.yml
+.docker/
+*.tar
+
+# =========================================================
+#  Node / Frontend tooling (frontend is vanilla, but keep it clean)
+# =========================================================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.npm/
+.netlify/
+.vercel/
+.wrangler/
+dist/
+.cache/
+
+# =========================================================
+#  Python (used only for doc tooling)
+# =========================================================
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# =========================================================
+#  OS / temp artifacts
+# =========================================================
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.temp
+*.bak
+*.swp
+*~
+~$*
+
+# =========================================================
+#  Course deliverables: submitted to the LMS, not versioned
+#  (report, presentation, demo video and their sources)
+# =========================================================
+Group-1_Homework_II_*.pdf
+Group-1_Homework_II_*.mp4
+docs/
+handoff/
