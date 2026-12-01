@@ -19,16 +19,23 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  # Packaging and publishing are separate jobs: deploy-pages only starts once the artifact is fully stored
+  # (avoids the intermittent "Fetching artifact metadata failed" error of single-job setups).
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: frontend
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4
