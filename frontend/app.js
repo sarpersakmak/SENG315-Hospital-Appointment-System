@@ -4,10 +4,13 @@
  * Every call builds a real SOAP envelope, POSTs it with fetch() (Content-Type text/xml + SOAPAction),
  * parses the XML response with DOMParser and turns <soap:Fault> into a readable error.
  *
- * BACKEND_SOAP_URL: change this to your deployed backend (e.g. https://<app>.onrender.com/HospitalService.svc)
- * before publishing the frontend. It can also be overridden at runtime with ?api=<url> or the ⚙ settings panel.
+ * BACKEND_SOAP_URL is chosen automatically (local API on localhost, Render API on GitHub Pages).
+ * It can also be overridden at runtime with ?api=<url> or the ⚙ settings panel.
  */
-const BACKEND_SOAP_URL = 'http://localhost:5000/HospitalService.svc';
+const LOCAL_SOAP_URL = 'http://localhost:5000/HospitalService.svc';
+const CLOUD_SOAP_URL = 'https://hospital-appointment-soap.onrender.com/HospitalService.svc'; // Render
+// Opened from this machine (localhost / file://) -> local API; opened from GitHub Pages -> the Render API.
+const BACKEND_SOAP_URL = ['localhost', '127.0.0.1', '[::1]', ''].includes(location.hostname) ? LOCAL_SOAP_URL : CLOUD_SOAP_URL;
 
 const SOAP_ENV_NS = 'http://schemas.xmlsoap.org/soap/envelope/';
 const SERVICE_NS = 'http://seng315.group1/hospital';

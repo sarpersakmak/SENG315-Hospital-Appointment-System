@@ -11,6 +11,7 @@
 [![Tests](https://img.shields.io/badge/tests-82%20passing-059669)](#-testing)
 
 [**Live demo**](https://sarpersakmak.github.io/SENG315-Hospital-Appointment-System/) ·
+[**Live WSDL**](https://hospital-appointment-soap.onrender.com/HospitalService.svc?wsdl) ·
 [Architecture](#-architecture) ·
 [Getting started](#-getting-started) ·
 [SOAP API](#-soap-api) ·
@@ -278,9 +279,18 @@ python scripts/concurrency_test.py http://localhost:5000 10    # 10 parallel boo
 | PostgreSQL | **Neon.tech** | `DATABASE_URL` (TLS); schema created on first start |
 | Redis | **Upstash** | `REDIS_URL` (`rediss://`, TLS) |
 
-Point the frontend at the backend by setting `BACKEND_SOAP_URL` at the top of [`frontend/app.js`](frontend/app.js),
-or open the site with `?api=https://<service>.onrender.com/HospitalService.svc`. Behind Render's TLS proxy the WSDL
-automatically advertises `https://` addresses.
+**Live endpoints**
+
+| | URL |
+|---|---|
+| Web UI | https://sarpersakmak.github.io/SENG315-Hospital-Appointment-System/ |
+| SOAP endpoint | `https://hospital-appointment-soap.onrender.com/HospitalService.svc` |
+| WSDL (SoapUI) | https://hospital-appointment-soap.onrender.com/HospitalService.svc?singleWsdl |
+| Health / status | https://hospital-appointment-soap.onrender.com/health · [/status](https://hospital-appointment-soap.onrender.com/status) |
+
+The UI picks its backend automatically: the local API when opened from `localhost`, the Render API when opened from
+GitHub Pages (override with `?api=<url>` or the ⚙ panel). Behind Render's TLS proxy the WSDL advertises `https://`
+addresses. The free Render instance sleeps after 15 minutes without traffic; the first request then takes ~30–60 s.
 
 ## 👥 Team
 
