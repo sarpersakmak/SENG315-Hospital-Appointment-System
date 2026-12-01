@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 318" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <style>
+      .h { font-size: 12.5px; font-weight: 700; fill: #fff; }
+      .f { font-size: 11px; fill: #1e293b; }
+      .k { font-size: 9.5px; font-weight: 700; }
+      .pk { fill: #b45309; } .fk { fill: #1d4ed8; } .uq { fill: #7c3aed; }
+      .rel { stroke: #475569; stroke-width: 1.5; fill: none; }
+      .card { font-size: 11px; font-weight: 700; fill: #0f172a; }
+      .note { font-size: 10.5px; fill: #475569; font-style: italic; }
+    </style>
+  </defs>
+  <rect width="1000" height="318" fill="#fff"/>
+
+  <!-- Patient -->
+  <g transform="translate(16,16)">
+    <rect width="196" height="140" rx="7" fill="#fff" stroke="#0f766e" stroke-width="1.5"/>
+    <path d="M0,7 a7,7 0 0 1 7,-7 h182 a7,7 0 0 1 7,7 v19 h-196z" fill="#0f766e"/>
+    <text x="10" y="18" class="h">Patient</text>
+    <text x="10" y="44" class="f"><tspan class="k pk">PK </tspan>Id : int</text>
+    <text x="10" y="62" class="f">FullName : varchar(100)</text>
+    <text x="10" y="80" class="f"><tspan class="k uq">UQ </tspan>NationalId : char(11)</text>
+    <text x="10" y="98" class="f">Phone : varchar(20)</text>
+    <text x="10" y="116" class="f">Email : varchar(150)</text>
+    <text x="10" y="134" class="f">CreatedAt : timestamptz</text>
+  </g>
+
+  <!-- Appointment -->
+  <g transform="translate(290,16)">
+    <rect width="222" height="158" rx="7" fill="#fff" stroke="#0f766e" stroke-width="1.5"/>
+    <path d="M0,7 a7,7 0 0 1 7,-7 h208 a7,7 0 0 1 7,7 v19 h-222z" fill="#0f766e"/>
+    <text x="10" y="18" class="h">Appointment</text>
+    <text x="10" y="44" class="f"><tspan class="k pk">PK </tspan>Id : int</text>
+    <text x="10" y="62" class="f"><tspan class="k fk">FK </tspan>PatientId : int</text>
+    <text x="10" y="80" class="f"><tspan class="k fk">FK </tspan>DoctorId : int</text>
+    <text x="10" y="98" class="f"><tspan class="k fk">FK </tspan>AvailabilityId : int</text>
+    <text x="10" y="116" class="f">Status : Confirmed | Cancelled</text>
+    <text x="10" y="134" class="f">Notes : varchar(500) null</text>
+    <text x="10" y="152" class="f">CreatedAt : timestamptz</text>
+  </g>
+
+  <!-- Doctor -->
+  <g transform="translate(590,16)">
+    <rect width="200" height="104" rx="7" fill="#fff" stroke="#1d4ed8" stroke-width="1.5"/>
+    <path d="M0,7 a7,7 0 0 1 7,-7 h186 a7,7 0 0 1 7,7 v19 h-200z" fill="#1d4ed8"/>
+    <text x="10" y="18" class="h">Doctor</text>
+    <text x="10" y="44" class="f"><tspan class="k pk">PK </tspan>Id : int</text>
+    <text x="10" y="62" class="f">FullName : varchar(100)</text>
+    <text x="10" y="80" class="f">Department : varchar(60)</text>
+    <text x="10" y="98" class="f">Title : varchar(40)</text>
+  </g>
+
+  <!-- DoctorAvailability -->
+  <g transform="translate(590,162)">
+    <rect width="200" height="140" rx="7" fill="#fff" stroke="#1d4ed8" stroke-width="1.5"/>
+    <path d="M0,7 a7,7 0 0 1 7,-7 h186 a7,7 0 0 1 7,7 v19 h-200z" fill="#1d4ed8"/>
+    <text x="10" y="18" class="h">DoctorAvailability</text>
+    <text x="10" y="44" class="f"><tspan class="k pk">PK </tspan>Id : int</text>
+    <text x="10" y="62" class="f"><tspan class="k fk">FK </tspan>DoctorId : int</text>
+    <text x="10" y="80" class="f">AvailableDate : date</text>
+    <text x="10" y="98" class="f">StartTime : time</text>
+    <text x="10" y="116" class="f">EndTime : time</text>
+    <text x="10" y="134" class="f">IsBooked : boolean</text>
+  </g>
+
+  <!-- NotificationLog -->
+  <g transform="translate(828,16)">
+    <rect width="158" height="122" rx="7" fill="#fff" stroke="#dc2626" stroke-width="1.5"/>
+    <path d="M0,7 a7,7 0 0 1 7,-7 h144 a7,7 0 0 1 7,7 v19 h-158z" fill="#dc2626"/>
+    <text x="10" y="18" class="h">NotificationLog</text>
+    <text x="10" y="44" class="f"><tspan class="k pk">PK </tspan>Id : int</text>
+    <text x="10" y="62" class="f">Channel : varchar(100)</text>
+    <text x="10" y="80" class="f">EventType : varchar(60)</text>
+    <text x="10" y="98" class="f">MessagePayload : text</text>
+    <text x="10" y="116" class="f">ReceivedAt : timestamptz</text>
+  </g>
+  <text x="907" y="158" text-anchor="middle" class="note">written by the Redis</text>
+  <text x="907" y="172" text-anchor="middle" class="note">subscriber (no FK)</text>
+
+  <!-- Relationships -->
+  <path class="rel" d="M212,96 L290,96"/>
+  <text x="218" y="90" class="card">1</text><text x="278" y="90" class="card">*</text>
+
+  <path class="rel" d="M590,70 L512,70"/>
+  <text x="580" y="64" class="card">1</text><text x="516" y="64" class="card">*</text>
+
+  <path class="rel" d="M590,240 L556,240 L556,150 L512,150"/>
+  <text x="578" y="234" class="card">1</text><text x="516" y="144" class="card">*</text>
+
+  <path class="rel" d="M690,120 L690,162"/>
+  <text x="697" y="134" class="card">1</text><text x="697" y="158" class="card">*</text>
+
+  <!-- Legend / constraints -->
+  <g transform="translate(16,190)">
+    <rect width="512" height="112" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="12" y="20" class="f" font-weight="700">Integrity rules enforced by PostgreSQL</text>
+    <text x="12" y="40" class="f">• UQ Patients.NationalId + CHECK "NationalId" ~ '^[0-9]{11}$'</text>
+    <text x="12" y="58" class="f">• Filtered UQ on Appointments(AvailabilityId) WHERE "Status" = 'Confirmed'</text>
+    <text x="12" y="76" class="f">• UQ DoctorAvailabilities(DoctorId, AvailableDate, StartTime) · CHECK EndTime &gt; StartTime</text>
+    <text x="12" y="94" class="f">• Appointment FKs ON DELETE RESTRICT · Doctor → slots ON DELETE CASCADE</text>
+  </g>
+</svg>
