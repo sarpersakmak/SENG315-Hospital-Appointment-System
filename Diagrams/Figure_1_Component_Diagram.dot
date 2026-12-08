@@ -1,0 +1,27 @@
+// Figure 1: Component Diagram. Tool: Graphviz
+// dot -Kneato -Tpng Figure_1_Component_Diagram.dot -o Figure_1_Component_Diagram.png
+digraph Architecture {
+ graph [layout=neato, inputscale=72, dpi=170, pad=0.08, outputorder=nodesfirst, splines=line]
+ node [shape=box, style="rounded,filled", penwidth=2, fontname="Arial", fontsize=16, fixedsize=true, height=1.083]
+ edge [color="#334155", penwidth=2, arrowsize=0.9]
+ frame [pos="450,149!", width=6.556, height=3.917, style="rounded,dashed,filled", color="#94A3B8", fillcolor="#FAFAFA", label=""]
+ render [pos="258,273!", shape=plaintext, style="", width=1, height=0.35, fontsize=17, fontcolor="#475569", label=<<B>Render</B>>]
+ node [width=1.806, color="#64748B", fillcolor="#F8FAFC"]
+ ui [pos="65,215!", label=<<B><FONT POINT-SIZE="20">Web UI</FONT></B><BR/>GitHub Pages>]
+ soapui [pos="65,65!", label=<<B><FONT POINT-SIZE="20">SoapUI</FONT></B><BR/>API testing>]
+ api [pos="297.5,140!", width=1.875, height=3.167, color="#0F766E", fillcolor="#E6FBF6", label=<<B><FONT POINT-SIZE="20">API Layer</FONT></B><BR/>SOAP, CoreWCF>]
+ node [width=2.708]
+ data [pos="572.5,215!", color="#1D4ED8", fillcolor="#E8F1FE", label=<<B><FONT POINT-SIZE="20">Data Layer</FONT></B><BR/>Entity Framework Core>]
+ msg [pos="572.5,65!", color="#DC2626", fillcolor="#FDECEC", label=<<B><FONT POINT-SIZE="20">Messaging Layer</FONT></B><BR/>Publisher and subscriber>]
+ node [width=2.083]
+ db [pos="845,215!", color="#6D28D9", fillcolor="#F3EFFF", label=<<B><FONT POINT-SIZE="20">PostgreSQL</FONT></B><BR/>Neon>]
+ redis [pos="845,65!", color="#C2410C", fillcolor="#FFF3E6", label=<<B><FONT POINT-SIZE="20">Redis Pub/Sub</FONT></B><BR/>Upstash>]
+ node [shape=point, style=invis, width=0.01, height=0.01, label=""] // where arrows touch the boxes
+ a1 [pos="230,215!"] a2 [pos="230,65!"] a3 [pos="365,215!"] a4 [pos="365,65!"] m1 [pos="515,104!"] d1 [pos="515,176!"]
+ m2 [pos="670,81!"] m3 [pos="670,49!"] r1 [pos="770,81!"] r2 [pos="770,49!"]
+ ui -> a1  soapui -> a2  a3 -> data  a4 -> msg  m1 -> d1  data -> db  m2 -> r1  r2 -> m3
+ node [shape=plaintext, style="", width=2, height=0.6, fontsize=17]
+ l1 [pos="172,238!", label="SOAP\nrequest"] l2 [pos="172,88!", label="SOAP\nrequest"] l4 [pos="420,88!", label="Event\n(after save)"]
+ l3 [pos="420,228!", label="Read / save"] l5 [pos="592,140!", label="Store notification"]
+ l6 [pos="728,228!", label="SQL"] l7 [pos="728,95!", label="Publish"] l8 [pos="728,33!", label="Deliver"]
+}

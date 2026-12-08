@@ -1,0 +1,53 @@
+// Figure 2: Database Diagram. Tool: Graphviz
+// dot -Kneato -Tpng Figure_2_Database_Diagram.dot -o Figure_2_Database_Diagram.png
+graph Database {
+ graph [layout=neato, inputscale=72, dpi=170, pad=0.15, outputorder=edgesfirst, splines=line]
+ node [shape=plain, fontname="Arial", fontsize=16]
+ edge [color="#475569", penwidth=2]
+ Patient [pos="115,331!", label=<<TABLE BORDER="2" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" COLOR="#0F766E" BGCOLOR="white">
+  <TR><TD COLSPAN="2" ALIGN="LEFT" WIDTH="190" HEIGHT="34" BGCOLOR="#0F766E"><FONT COLOR="white" POINT-SIZE="18"><B>  Patient</B></FONT></TD></TR>
+  <TR><TD HEIGHT="24" WIDTH="42"><B><FONT COLOR="#B45309">PK</FONT></B></TD><TD ALIGN="LEFT" WIDTH="148">Id</TD></TR>
+  <TR><TD HEIGHT="24"></TD><TD ALIGN="LEFT">FullName</TD></TR>
+  <TR><TD HEIGHT="24"><B><FONT COLOR="#7C3AED">UQ</FONT></B></TD><TD ALIGN="LEFT">NationalId</TD></TR>
+  <TR><TD HEIGHT="24"></TD><TD ALIGN="LEFT">Phone</TD></TR>
+  <TR><TD HEIGHT="24"></TD><TD ALIGN="LEFT">Email</TD></TR>
+  <TR><TD HEIGHT="24"></TD><TD ALIGN="LEFT">CreatedAt</TD></TR></TABLE>>]
+ Appointment [pos="405,319!", label=<<TABLE BORDER="2" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" COLOR="#0F766E" BGCOLOR="white">
+  <TR><TD COLSPAN="2" ALIGN="LEFT" WIDTH="210" HEIGHT="34" BGCOLOR="#0F766E"><FONT COLOR="white" POINT-SIZE="18"><B>  Appointment</B></FONT></TD></TR>
+  <TR><TD HEIGHT="24" WIDTH="42"><B><FONT COLOR="#B45309">PK</FONT></B></TD><TD ALIGN="LEFT" WIDTH="168">Id</TD></TR>
+  <TR><TD HEIGHT="24"><B><FONT COLOR="#1D4ED8">FK</FONT></B></TD><TD ALIGN="LEFT">PatientId</TD></TR>
+  <TR><TD HEIGHT="24"><B><FONT COLOR="#1D4ED8">FK</FONT></B></TD><TD ALIGN="LEFT">DoctorId</TD></TR>
+  <TR><TD HEIGHT="24"><B><FONT COLOR="#1D4ED8">FK</FONT></B></TD><TD ALIGN="LEFT">AvailabilityId</TD></TR>
+  <TR><TD HEIGHT="24"></TD><TD ALIGN="LEFT">Status</TD></TR>
+  <TR><TD HEIGHT="24"></TD><TD ALIGN="LEFT">Notes</TD></TR>
+  <TR><TD HEIGHT="24"></TD><TD ALIGN="LEFT">CreatedAt</TD></TR></TABLE>>]
+ Doctor [pos="700,355!", label=<<TABLE BORDER="2" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" COLOR="#1D4ED8" BGCOLOR="white">
+  <TR><TD COLSPAN="2" ALIGN="LEFT" WIDTH="200" HEIGHT="34" BGCOLOR="#1D4ED8"><FONT COLOR="white" POINT-SIZE="18"><B>  Doctor</B></FONT></TD></TR>
+  <TR><TD HEIGHT="24" WIDTH="42"><B><FONT COLOR="#B45309">PK</FONT></B></TD><TD ALIGN="LEFT" WIDTH="158">Id</TD></TR>
+  <TR><TD HEIGHT="24"></TD><TD ALIGN="LEFT">FullName</TD></TR>
+  <TR><TD HEIGHT="24"></TD><TD ALIGN="LEFT">Department</TD></TR>
+  <TR><TD HEIGHT="24"></TD><TD ALIGN="LEFT">Title</TD></TR></TABLE>>]
+ DoctorAvailability [pos="700,121!", label=<<TABLE BORDER="2" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" COLOR="#1D4ED8" BGCOLOR="white">
+  <TR><TD COLSPAN="2" ALIGN="LEFT" WIDTH="200" HEIGHT="34" BGCOLOR="#1D4ED8"><FONT COLOR="white" POINT-SIZE="18"><B>  DoctorAvailability</B></FONT></TD></TR>
+  <TR><TD HEIGHT="24" WIDTH="42"><B><FONT COLOR="#B45309">PK</FONT></B></TD><TD ALIGN="LEFT" WIDTH="158">Id</TD></TR>
+  <TR><TD HEIGHT="24"><B><FONT COLOR="#1D4ED8">FK</FONT></B></TD><TD ALIGN="LEFT">DoctorId</TD></TR>
+  <TR><TD HEIGHT="24"></TD><TD ALIGN="LEFT">AvailableDate</TD></TR>
+  <TR><TD HEIGHT="24"></TD><TD ALIGN="LEFT">StartTime</TD></TR>
+  <TR><TD HEIGHT="24"></TD><TD ALIGN="LEFT">EndTime</TD></TR>
+  <TR><TD HEIGHT="24"></TD><TD ALIGN="LEFT">IsBooked</TD></TR></TABLE>>]
+ NotificationLog [pos="115,109!", label=<<TABLE BORDER="2" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" COLOR="#DC2626" BGCOLOR="white">
+  <TR><TD COLSPAN="2" ALIGN="LEFT" WIDTH="190" HEIGHT="34" BGCOLOR="#DC2626"><FONT COLOR="white" POINT-SIZE="18"><B>  NotificationLog</B></FONT></TD></TR>
+  <TR><TD HEIGHT="24" WIDTH="42"><B><FONT COLOR="#B45309">PK</FONT></B></TD><TD ALIGN="LEFT" WIDTH="148">Id</TD></TR>
+  <TR><TD HEIGHT="24"></TD><TD ALIGN="LEFT">Channel</TD></TR>
+  <TR><TD HEIGHT="24"></TD><TD ALIGN="LEFT">EventType</TD></TR>
+  <TR><TD HEIGHT="24"></TD><TD ALIGN="LEFT">MessagePayload</TD></TR>
+  <TR><TD HEIGHT="24"></TD><TD ALIGN="LEFT">ReceivedAt</TD></TR></TABLE>>]
+ node [shape=point, style=invis, width=0.01, height=0.01, label=""]
+ p1 [pos="150,330!"] p2 [pos="400,330!"] q1 [pos="400,360!"] q2 [pos="700,360!"] s2 [pos="700,150!"]
+ t1 [pos="400,290!"] t2 [pos="555,290!"] t3 [pos="555,120!"] t4 [pos="700,120!"]
+ p1 -- p2  q1 -- q2  q2 -- s2  t1 -- t2 -- t3 -- t4
+ node [shape=plaintext, style="", fixedsize=true, margin=0, width=0.4, height=0.4, fontsize=18]
+ c1 [pos="224,342!", label=<<B>1</B>>] c2 [pos="286,339!", label=<<B>*</B>>] c3 [pos="524,369!", label=<<B>*</B>>] c4 [pos="587,372!", label=<<B>1</B>>]
+ c5 [pos="714,272!", label=<<B>1</B>>] c6 [pos="714,222!", label=<<B>*</B>>] c7 [pos="524,299!", label=<<B>*</B>>] c8 [pos="587,132!", label=<<B>1</B>>]
+ note [pos="400,50!", width=4.6, fontsize=15, fontcolor="#475569", label="PK: primary key, FK: foreign key, UQ: unique"]
+}
